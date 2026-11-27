@@ -58,6 +58,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class TicketSerializer(serializers.ModelSerializer):
+    performance = serializers.CharField(source="performance.play.title", read_only=True)
     class Meta:
         model = Ticket
         fields = ("id", "row", "seat", "performance")
