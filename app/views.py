@@ -3,7 +3,8 @@ from rest_framework import viewsets
 
 from app.models import Genre, Actor, Play, TheatreHall, Performance, Reservation, Ticket
 from app.serializers import GenreSerializer, ActorSerializer, PlaySerializer, PlayListSerializer, TheatreHallSerializer, \
-    PerformanceSerializer, PerformanceListSerializer, ReservationSerializer, TicketSerializer, TicketListSerializer
+    PerformanceSerializer, PerformanceListSerializer, ReservationSerializer, TicketSerializer, TicketListSerializer, \
+    ReservationListSerializer
 
 
 class GenreViewSet(viewsets.ModelViewSet):
@@ -57,6 +58,18 @@ class PerformanceViewSet(viewsets.ModelViewSet):
 class ReservationViewSet(viewsets.ModelViewSet):
     queryset = Reservation.objects.all()
     serializer_class = ReservationSerializer
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return ReservationListSerializer
+        return ReservationSerializer
+
+    def get_queryset(self):
+        queryset = self.queryset
+
+        if self.action == "list":
+            return queryset.prefetch_related("tickets")
+        return queryset
 
 
 class TicketViewSet(viewsets.ModelViewSet):

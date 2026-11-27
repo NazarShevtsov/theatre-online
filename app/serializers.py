@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from django.contrib.auth.models import User
 
@@ -56,19 +57,42 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ("username",)
 
 
+class TicketSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ticket
+        fields = ("id", "row", "seat", "performance")
+
+
 class ReservationSerializer(serializers.ModelSerializer):
     user = UserSerializer(many=False, read_only=True)
+    tickets = TicketSerializer(many=True, read_only=False, allow_empty=False)
+
+    class Meta:
+        model = Reservation
+        fields = ("id", "user", "tickets", "created_at")
+
+    def create(self, validated_data):
+        with transaction.atomic():
+            tickets_data = validated_data.pop("tickets")
+            reservation = Reservation.objects.create(**validated_data)
+            for ticket_data in tickets_data:
+                Ticket.objects.create(reservation=reservation, **ticket_data)
+            return reservation
+
+
+class ReservationShortSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reservation
         fields = ("id", "user", "created_at")
 
 
-class TicketSerializer(serializers.ModelSerializer):
+class ReservationListSerializer(ReservationSerializer):
+    tickets = TicketSerializer(many=True, read_only=False, allow_empty=False)
+
+
+class TicketListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Ticket
         fields = ("id", "row", "seat", "reservation", "performance")
-
-
-class TicketListSerializer(TicketSerializer):
-    reservation = ReservationSerializer(many=False, read_only=True)
+    reservation = ReservationShortSerializer(many=False, read_only=True)
     performance = PerformanceSerializer(many=False, read_only=True)
