@@ -58,10 +58,29 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class TicketSerializer(serializers.ModelSerializer):
-    performance = serializers.CharField(source="performance.play.title", read_only=True)
+
+    def validate(self, attrs):
+        data = super(TicketSerializer, self).validate(attrs)
+        Ticket.validate_seat(
+            attrs["seat"],
+            attrs["performance"].theatre_hall.seats_in_row,
+            serializers.ValidationError
+        )
+        Ticket.validate_row(
+            attrs["row"],
+            attrs["performance"].theatre_hall.rows,
+            serializers.ValidationError
+        )
+        return data
+
+    performance_title = serializers.CharField(source="performance.play.title", read_only=True)
+    performance = serializers.PrimaryKeyRelatedField(
+        queryset=Performance.objects.all(),
+        write_only=True
+    )
     class Meta:
         model = Ticket
-        fields = ("id", "row", "seat", "performance")
+        fields = ("id", "row", "seat", "performance","performance_title")
 
 
 class ReservationSerializer(serializers.ModelSerializer):

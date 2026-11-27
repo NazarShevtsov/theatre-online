@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
 from django.db.models.constraints import UniqueConstraint
+from rest_framework.exceptions import ValidationError
 
 
 class Genre(models.Model):
@@ -62,7 +63,31 @@ class Ticket(models.Model):
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name="tickets")
 
     class Meta:
-        constraints = [UniqueConstraint(
-            fields=["seat", "row", "performance"],
-            name="unique_seat_in_row"
-        )]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["row", "seat", "performance"],
+                name="unique_seat_per_performance"
+            )
+        ]
+
+    @staticmethod
+    def validate_seat(seat: int, num_seats: int, error_raise):
+        if not (1 <= seat <= num_seats):
+            raise error_raise({
+                "seat": f"Seat must be in range [1, {num_seats}]"
+            })
+
+    @staticmethod
+    def validate_row(row: int, num_rows: int, error_raise):
+        if not (1 <= row <= num_rows):
+            raise error_raise({
+                "row": f"Row must be in range [1, {num_rows}]"
+            })
+
+    def clean(self) -> None:
+        Ticket.validate_seat(
+            self.seat, self.performance.theatre_hall.seats_in_row, ValidationError
+        )
+        Ticket.validate_row(
+            self.row, self.performance.theatre_hall.rows, ValidationError
+        )
