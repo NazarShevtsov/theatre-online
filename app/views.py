@@ -23,9 +23,18 @@ class PlayViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         queryset = self.queryset
+
+        actor = self.request.query_params.get("actors")
+        genre = self.request.query_params.get("genres")
+
+        if actor:
+            queryset = queryset.filter(actors__id=actor)
+        if genre:
+            queryset = queryset.filter(genres__id=genre)
+
         if self.action == "list":
             return queryset.prefetch_related("genres", "actors")
-        return queryset
+        return queryset.distinct()
 
     def get_serializer_class(self):
         if self.action == "list":
