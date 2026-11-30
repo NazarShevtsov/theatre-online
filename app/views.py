@@ -59,9 +59,17 @@ class PerformanceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = self.queryset
 
+        play = self.request.query_params.get("play")
+        theatre_hall = self.request.query_params.get("theatre_hall")
+
+        if play:
+            queryset = queryset.filter(play__id=play)
+        if theatre_hall:
+            queryset = queryset.filter(theatre_hall__id=theatre_hall)
+
         if self.action == "list":
             return queryset.select_related("play", "theatre_hall")
-        return queryset
+        return queryset.distinct()
 
 
 class ReservationViewSet(viewsets.ModelViewSet):
