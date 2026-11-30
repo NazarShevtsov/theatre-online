@@ -1,7 +1,7 @@
 from django.db.models import F
 from django.db.models.aggregates import Count
-from django.shortcuts import render
 from rest_framework import viewsets
+from rest_framework.pagination import PageNumberPagination
 
 from app.models import Genre, Actor, Play, TheatreHall, Performance, Reservation, Ticket
 from app.serializers import GenreSerializer, ActorSerializer, PlaySerializer, PlayListSerializer, TheatreHallSerializer, \
@@ -83,9 +83,16 @@ class PerformanceViewSet(viewsets.ModelViewSet):
         return queryset.distinct()
 
 
+class ReservationPagination(PageNumberPagination):
+    page_size = 3
+    page_query_param = "page_size"
+    max_page_size = 5
+
+
 class ReservationViewSet(viewsets.ModelViewSet):
     queryset = Reservation.objects.all()
     serializer_class = ReservationSerializer
+    pagination_class = ReservationPagination
 
     def get_serializer_class(self):
         if self.action == "list":
