@@ -1,3 +1,5 @@
+from django.db.models import F
+from django.db.models.aggregates import Count
 from django.shortcuts import render
 from rest_framework import viewsets
 
@@ -68,7 +70,16 @@ class PerformanceViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(theatre_hall__id=theatre_hall)
 
         if self.action == "list":
-            return queryset.select_related("play", "theatre_hall")
+            queryset = (
+                queryset.select_related("theatre_hall", "play")
+                .annotate(
+                    tickets_available=(
+                        F("theatre_hall__rows") * F("theatre_hall__seats_in_row")
+                        - Count("tickets")
+                    )
+                )
+            )
+            return queryset
         return queryset.distinct()
 
 
