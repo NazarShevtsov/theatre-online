@@ -1,7 +1,7 @@
-from django.contrib.auth.models import User
 from django.db import models
-from django.db.models.constraints import UniqueConstraint
 from rest_framework.exceptions import ValidationError
+
+from user.models import User
 
 
 class Genre(models.Model):

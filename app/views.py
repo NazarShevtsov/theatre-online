@@ -2,12 +2,20 @@ from django.db.models import F
 from django.db.models.aggregates import Count
 from rest_framework import viewsets
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from app.models import Genre, Actor, Play, TheatreHall, Performance, Reservation, Ticket
 from app.serializers import GenreSerializer, ActorSerializer, PlaySerializer, PlayListSerializer, TheatreHallSerializer, \
     PerformanceSerializer, PerformanceListSerializer, ReservationSerializer, TicketSerializer, TicketListSerializer, \
     ReservationListSerializer
 
+
+class IsAdminOrReadOnly(BasePermission):
+    def has_permission(self, request, view):
+        return (
+            request.method in SAFE_METHODS
+            or request.user.is_staff
+        )
 
 class GenreViewSet(viewsets.ModelViewSet):
     queryset = Genre.objects.all()
@@ -22,6 +30,7 @@ class ActorViewSet(viewsets.ModelViewSet):
 class PlayViewSet(viewsets.ModelViewSet):
     queryset = Play.objects.all()
     serializer_class = PlaySerializer
+    permission_classes = [IsAdminOrReadOnly]
 
     def get_queryset(self):
         queryset = self.queryset
