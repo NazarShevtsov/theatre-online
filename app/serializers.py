@@ -1,8 +1,8 @@
 from django.db import transaction
 from rest_framework import serializers
-from django.contrib.auth.models import User
 
 from app.models import Genre, Actor, Play, TheatreHall, Performance, Reservation, Ticket
+from user.models import User
 
 
 class GenreSerializer(serializers.ModelSerializer):
@@ -112,7 +112,7 @@ class ReservationShortSerializer(serializers.ModelSerializer):
 
 
 class ReservationListSerializer(ReservationSerializer):
-    tickets = TicketSerializer(many=True, read_only=False, allow_empty=False)
+    tickets = TicketSerializer(many=True, read_only=True, allow_empty=False)
 
 
 class TicketListSerializer(serializers.ModelSerializer):
