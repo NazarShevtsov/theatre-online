@@ -1,0 +1,49 @@
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from app.models import Actor
+
+User = get_user_model()
+
+class ActorViewSetTests(APITestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="test@example.com",
+            password="testpassword123"
+        )
+        self.client.force_authenticate(user=self.user)
+
+        self.actor = Actor.objects.create(
+            first_name="John",
+            last_name="Smith"
+        )
+
+    def test_get_actor_list(self):
+        response = self.client.get(reverse("theatre-app:actor-list"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["results"]), 1)
+
+    def test_get_actor_detail(self):
+        response = self.client.get(
+            reverse("theatre-app:actor-detail", args=[self.actor.id])
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_create_actor(self):
+        response = self.client.post(
+            reverse("theatre-app:actor-list"),
+            {
+                "first_name": "Robert",
+                "last_name": "Brown"
+            }
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertTrue(
+            Actor.objects.filter(first_name="Robert").exists()
+        )
